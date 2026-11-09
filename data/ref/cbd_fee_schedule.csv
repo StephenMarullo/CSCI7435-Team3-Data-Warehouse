@@ -1,0 +1,9 @@
+service_code,provider_name,service_type,service_category,cbd_fee_rate,effective_date,source_note
+YELLOW,Yellow Taxi,Yellow Taxi,Taxi,0.00,2024-01-01,No congestion fee before CRZ launch
+GREEN,Green Taxi,Green Taxi,Taxi,0.00,2024-01-01,No congestion fee before CRZ launch
+HV0003,Uber,High-Volume FHV,For-Hire Vehicle,0.00,2024-01-01,No congestion fee before CRZ launch
+HV0005,Lyft,High-Volume FHV,For-Hire Vehicle,0.00,2024-01-01,No congestion fee before CRZ launch
+YELLOW,Yellow Taxi,Yellow Taxi,Taxi,0.75,2025-01-05,MTA CRZ toll: $0.75 per taxi trip to/from/within/through the zone
+GREEN,Green Taxi,Green Taxi,Taxi,0.75,2025-01-05,MTA CRZ toll: $0.75 per taxi trip to/from/within/through the zone
+HV0003,Uber,High-Volume FHV,For-Hire Vehicle,1.50,2025-01-05,MTA CRZ toll: $1.50 per HVFHS trip to/from/within/through the zone
+HV0005,Lyft,High-Volume FHV,For-Hire Vehicle,1.50,2025-01-05,MTA CRZ toll: $1.50 per HVFHS trip to/from/within/through the zone

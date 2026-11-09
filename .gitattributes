@@ -1,0 +1,2 @@
+# Keep every file byte for byte. MySQL loads the CSVs with \n line endings.
+* -text
