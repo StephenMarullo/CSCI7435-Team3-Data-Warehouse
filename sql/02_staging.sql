@@ -89,7 +89,7 @@ CREATE TABLE etl_reject (
     KEY ix_reject_reason (target_table, reason_code)
 ) ENGINE=InnoDB;
 
--- Row counts for every data-quality rule (feeds slide 10 and the design log).
+-- Row counts for every data-quality rule (feeds the data quality slide and the load output).
 CREATE TABLE etl_dq_log (
     rule_order     TINYINT      NOT NULL PRIMARY KEY,
     issue_category VARCHAR(30)  NOT NULL,      -- Missing / Erroneous / Misleading / Format conflict / Semantic conflict

@@ -15,3 +15,5 @@ source sql/04_load_dimensions.sql
 source sql/05_load_facts.sql
 -- Step 7: reconciliation, grain and orphan checks
 source sql/06_verify.sql
+-- Step 8: summary table for the heavy roll-ups, reconciled against fact_trip
+source sql/07_summary_table.sql

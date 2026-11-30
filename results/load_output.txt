@@ -1,0 +1,147 @@
++-------------------------------------------+-------------------+----------+-------------+--------------------------------------------------------------------------------------------+
+| source_file                               | source_kind       | raw_rows | staged_rows | notes                                                                                      |
++-------------------------------------------+-------------------+----------+-------------+--------------------------------------------------------------------------------------------+
+| mta_cbd_taxi_zones.csv                    | MTA CBD crosswalk |       38 |          38 | zone IDs from column 'taxi_zone'                                                           |
+| mta_crz_entries_2025-01-05_2025-06-30.csv | MTA CRZ entries   |  1834704 |     1834704 | no sampling                                                                                |
+| fhvhv_tripdata_2024-01.parquet            | TLC fhvhv         | 19663930 |      393571 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| fhvhv_tripdata_2024-02.parquet            | TLC fhvhv         | 19359148 |      387128 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| fhvhv_tripdata_2024-03.parquet            | TLC fhvhv         | 21280788 |      425933 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| fhvhv_tripdata_2024-04.parquet            | TLC fhvhv         | 19733038 |      393948 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| fhvhv_tripdata_2024-05.parquet            | TLC fhvhv         | 20704538 |      414099 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| fhvhv_tripdata_2024-06.parquet            | TLC fhvhv         | 20123226 |      402608 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| fhvhv_tripdata_2025-01.parquet            | TLC fhvhv         | 20405666 |      407339 |                                                                                            |
+| fhvhv_tripdata_2025-02.parquet            | TLC fhvhv         | 19339461 |      387342 |                                                                                            |
+| fhvhv_tripdata_2025-03.parquet            | TLC fhvhv         | 20536879 |      410368 |                                                                                            |
+| fhvhv_tripdata_2025-04.parquet            | TLC fhvhv         | 19753983 |      396111 |                                                                                            |
+| fhvhv_tripdata_2025-05.parquet            | TLC fhvhv         | 21091193 |      421787 |                                                                                            |
+| fhvhv_tripdata_2025-06.parquet            | TLC fhvhv         | 19868009 |      397829 |                                                                                            |
+| green_tripdata_2024-01.parquet            | TLC green         |    56551 |        1155 | cbd_congestion_fee absent (pre-toll schema) -> NULL; ehail_fee non-null in 0 of 56551 rows |
+| green_tripdata_2024-02.parquet            | TLC green         |    53577 |        1076 | cbd_congestion_fee absent (pre-toll schema) -> NULL; ehail_fee non-null in 0 of 53577 rows |
+| green_tripdata_2024-03.parquet            | TLC green         |    57457 |        1225 | cbd_congestion_fee absent (pre-toll schema) -> NULL; ehail_fee non-null in 0 of 57457 rows |
+| green_tripdata_2024-04.parquet            | TLC green         |    56471 |        1124 | cbd_congestion_fee absent (pre-toll schema) -> NULL; ehail_fee non-null in 0 of 56471 rows |
+| green_tripdata_2024-05.parquet            | TLC green         |    61003 |        1204 | cbd_congestion_fee absent (pre-toll schema) -> NULL; ehail_fee non-null in 0 of 61003 rows |
+| green_tripdata_2024-06.parquet            | TLC green         |    54748 |        1094 | cbd_congestion_fee absent (pre-toll schema) -> NULL; ehail_fee non-null in 0 of 54748 rows |
+| green_tripdata_2025-01.parquet            | TLC green         |    48326 |        1007 | ehail_fee non-null in 0 of 48326 rows                                                      |
+| green_tripdata_2025-02.parquet            | TLC green         |    46621 |         979 | ehail_fee non-null in 0 of 46621 rows                                                      |
+| green_tripdata_2025-03.parquet            | TLC green         |    51539 |         966 | ehail_fee non-null in 0 of 51539 rows                                                      |
+| green_tripdata_2025-04.parquet            | TLC green         |    52132 |         981 | ehail_fee non-null in 0 of 52132 rows                                                      |
+| green_tripdata_2025-05.parquet            | TLC green         |    55399 |        1154 | ehail_fee non-null in 0 of 55399 rows                                                      |
+| green_tripdata_2025-06.parquet            | TLC green         |    49390 |         972 | ehail_fee non-null in 0 of 49390 rows                                                      |
+| yellow_tripdata_2024-01.parquet           | TLC yellow        |  2964624 |       59445 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| yellow_tripdata_2024-02.parquet           | TLC yellow        |  3007526 |       60332 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| yellow_tripdata_2024-03.parquet           | TLC yellow        |  3582628 |       71334 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| yellow_tripdata_2024-04.parquet           | TLC yellow        |  3514289 |       70030 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| yellow_tripdata_2024-05.parquet           | TLC yellow        |  3723833 |       75014 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| yellow_tripdata_2024-06.parquet           | TLC yellow        |  3539193 |       70743 | cbd_congestion_fee absent (pre-toll schema) -> NULL                                        |
+| yellow_tripdata_2025-01.parquet           | TLC yellow        |  3475226 |       69471 |                                                                                            |
+| yellow_tripdata_2025-02.parquet           | TLC yellow        |  3577543 |       71448 |                                                                                            |
+| yellow_tripdata_2025-03.parquet           | TLC yellow        |  4145257 |       83268 |                                                                                            |
+| yellow_tripdata_2025-04.parquet           | TLC yellow        |  3970553 |       78933 |                                                                                            |
+| yellow_tripdata_2025-05.parquet           | TLC yellow        |  4591845 |       91131 |                                                                                            |
+| yellow_tripdata_2025-06.parquet           | TLC yellow        |  4322960 |       86940 |                                                                                            |
+| taxi_zone_lookup.csv                      | TLC zone lookup   |      265 |         265 |                                                                                            |
++-------------------------------------------+-------------------+----------+-------------+--------------------------------------------------------------------------------------------+
++-------------------+-------------+----------------+-------------+---------------+----------+
+| warehouse_table   | source_rows | generated_rows | loaded_rows | rejected_rows | balanced |
++-------------------+-------------+----------------+-------------+---------------+----------+
+| dim_date          |         731 |              1 |         732 |             0 | YES      |
+| dim_time          |         144 |              1 |         145 |             0 | YES      |
+| dim_zone          |         265 |              1 |         266 |             0 | YES      |
+| dim_service       |           8 |              1 |           9 |             0 | YES      |
+| dim_payment       |           8 |              1 |           9 |             0 | YES      |
+| dim_rate_code     |           8 |              1 |           9 |             0 | YES      |
+| dim_crossing      |          12 |              1 |          13 |             0 | YES      |
+| dim_vehicle_class |           6 |              1 |           7 |             0 | YES      |
+| fact_trip         |     5739089 |              0 |     5701453 |         37636 | YES      |
+| fact_crz_entry    |     1834704 |              0 |     1834704 |             0 | YES      |
++-------------------+-------------+----------------+-------------+---------------+----------+
++---------------------------+-------------+
+| fk                        | orphan_rows |
++---------------------------+-------------+
+| fact_trip.pickup_date_key |           0 |
++---------------------------+-------------+
++---------------------------+-------------+
+| fk                        | orphan_rows |
++---------------------------+-------------+
+| fact_trip.pickup_time_key |           0 |
++---------------------------+-------------+
++-----------------------+-------------+
+| fk                    | orphan_rows |
++-----------------------+-------------+
+| fact_trip.pu_zone_key |           0 |
++-----------------------+-------------+
++-----------------------+-------------+
+| fk                    | orphan_rows |
++-----------------------+-------------+
+| fact_trip.do_zone_key |           0 |
++-----------------------+-------------+
++-----------------------+-------------+
+| fk                    | orphan_rows |
++-----------------------+-------------+
+| fact_trip.service_key |           0 |
++-----------------------+-------------+
++-----------------------+-------------+
+| fk                    | orphan_rows |
++-----------------------+-------------+
+| fact_trip.payment_key |           0 |
++-----------------------+-------------+
++--------------------+-------------+
+| fk                 | orphan_rows |
++--------------------+-------------+
+| fact_trip.rate_key |           0 |
++--------------------+-------------+
++-------------------------+-------------+
+| fk                      | orphan_rows |
++-------------------------+-------------+
+| fact_crz_entry.date_key |           0 |
++-------------------------+-------------+
++-------------------------+-------------+
+| fk                      | orphan_rows |
++-------------------------+-------------+
+| fact_crz_entry.time_key |           0 |
++-------------------------+-------------+
++-----------------------------+-------------+
+| fk                          | orphan_rows |
++-----------------------------+-------------+
+| fact_crz_entry.crossing_key |           0 |
++-----------------------------+-------------+
++----------------------------------+-------------+
+| fk                               | orphan_rows |
++----------------------------------+-------------+
+| fact_crz_entry.vehicle_class_key |           0 |
++----------------------------------+-------------+
++------------+-------------------+-------------------+------------------------+---------------+----------------------------------------------------------------------------------------------------------+
+| rule_order | issue_category    | rule_code         | action_taken           | rows_affected | rule_text                                                                                                |
++------------+-------------------+-------------------+------------------------+---------------+----------------------------------------------------------------------------------------------------------+
+|          1 | Missing           | MISSING_TS        | Rejected               |             0 | TLC pickup or dropoff timestamp is NULL                                                                  |
+|          2 | Missing           | EHAIL_FEE_EMPTY   | Defaulted to 0         |         12937 | Green ehail_fee is 100% NULL; column not carried, treated as 0 in other_surcharges                       |
+|          3 | Missing           | NULL_PASSENGERS   | Kept as NULL           |        128463 | Taxi passenger_count is NULL                                                                             |
+|          4 | Missing           | NULL_SURCHARGE    | Defaulted to 0         |        140637 | congestion_surcharge or airport_fee NULL (green files have no airport_fee column)                        |
+|          5 | Missing           | UNKNOWN_CODE      | Mapped to Unknown (-1) |        128463 | Trip zone, payment or rate code not found in its dimension                                               |
+|          6 | Erroneous         | OUT_OF_MONTH      | Rejected               |             8 | TLC pickup date outside the file month                                                                   |
+|          7 | Erroneous         | DUPLICATE         | Rejected               |             0 | Exact duplicate TLC trip row                                                                             |
+|          8 | Erroneous         | BAD_DURATION      | Rejected               |          4142 | Dropoff not after pickup, or trip longer than 24 h                                                       |
+|          9 | Erroneous         | BAD_DISTANCE      | Rejected               |             0 | Trip distance NULL or negative                                                                           |
+|         10 | Erroneous         | DISTANCE_MAX      | Rejected               |            51 | Trip distance > 200 miles (e.g. 77,463.55 mi billed $22.75)                                              |
+|         11 | Erroneous         | IMPLIED_SPEED     | Rejected               |           315 | Distance / duration implies > 80 mph                                                                     |
+|         12 | Misleading        | NEGATIVE_AMOUNT   | Rejected               |         33120 | Negative fare, total, or cbd_congestion_fee (e.g. -0.75)                                                 |
+|         13 | Format conflict   | SCHEMA_DRIFT      | Defaulted to 0         |       2824224 | cbd_congestion_fee column absent from pre-toll (2024) files                                              |
+|         14 | Format conflict   | ZONE_CROSSWALK    | Mapped to member       |            38 | TLC integer zone IDs vs MTA named crossings; TLC zones flagged in_crz via MTA crosswalk                  |
+|         15 | Missing           | MTA_MISSING_TS    | Rejected               |             0 | MTA toll date or 10-minute block is NULL                                                                 |
+|         16 | Erroneous         | MTA_OUT_OF_WINDOW | Rejected               |             0 | MTA toll date outside the study window                                                                   |
+|         17 | Erroneous         | MTA_BAD_COUNT     | Rejected               |             0 | MTA entry count NULL or negative                                                                         |
+|         18 | Erroneous         | MTA_DUPLICATE     | Rejected               |             0 | Duplicate MTA grain row                                                                                  |
+|         19 | Semantic conflict | EXCLUDED_GT_CRZ   | Kept, documented       |         46909 | Excluded Roadway Entries > CRZ Entries: separate counts (FDR / West Side Hwy), not a subset; both stored |
++------------+-------------------+-------------------+------------------------+---------------+----------------------------------------------------------------------------------------------------------+
++----------------+-----------+------------------+--------------+------------+
+| fact_table     | row_count | sum_total_amount | sum_distance | row_hash   |
++----------------+-----------+------------------+--------------+------------+
+| fact_trip      |   5701453 |     182835523.06 |  27072676.87 |  283472843 |
+| fact_crz_entry |   1834704 |      87418663.00 |  11647510.00 | 1406122504 |
++----------------+-----------+------------------+--------------+------------+
++----------------+------------+---------+--------------+------------+--------------+
+| source_table   | table_rows | trips   | fare         | cbd_fee    | total        |
++----------------+------------+---------+--------------+------------+--------------+
+| fact_trip      |    5701453 | 5701453 | 143193106.38 | 1476612.50 | 182835523.06 |
+| agg_trip_daily |     243677 | 5701453 | 143193106.38 | 1476612.50 | 182835523.06 |
++----------------+------------+---------+--------------+------------+--------------+

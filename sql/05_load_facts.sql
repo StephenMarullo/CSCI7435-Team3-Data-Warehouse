@@ -1,5 +1,5 @@
 -- Step 6: look up surrogate keys and load the fact tables.
--- A natural key with no match gets the Unknown row (-1), never NULL.
+-- A natural key with no match gets the Unknown row (-1; 19000101 for date, 0 for time), never NULL.
 -- Rows are inserted in source order so trip_key is the same on every rerun.
 USE team3_dw;
 
@@ -9,8 +9,8 @@ INSERT INTO fact_trip (pickup_date_key, pickup_time_key, pu_zone_key, do_zone_ke
                        passenger_count, trip_distance_mi, trip_duration_sec, fare_amount, tip_amount,
                        tolls_amount, congestion_surcharge, airport_fee, cbd_congestion_fee,
                        other_surcharges, total_amount)
-SELECT COALESCE(d.date_key, -1),
-       COALESCE(tm.time_key, -1),
+SELECT COALESCE(d.date_key, 19000101),
+       COALESCE(tm.time_key, 0),
        COALESCE(pz.zone_key, -1),
        COALESCE(dz.zone_key, -1),
        COALESCE(sv.service_key, -1),
@@ -45,8 +45,8 @@ ORDER BY t.source_file, t.source_row_num;
 -- fact_crz_entry  (grain: 10-minute block x detection group x vehicle class)
 INSERT INTO fact_crz_entry (date_key, time_key, crossing_key, vehicle_class_key,
                             crz_entries, excluded_roadway_entries)
-SELECT COALESCE(d.date_key, -1),
-       COALESCE(tm.time_key, -1),
+SELECT COALESCE(d.date_key, 19000101),
+       COALESCE(tm.time_key, 0),
        COALESCE(c.crossing_key, -1),
        COALESCE(v.vehicle_class_key, -1),
        m.crz_entries,

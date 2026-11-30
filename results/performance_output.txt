@@ -1,0 +1,32 @@
+-- Output of sql/performance_test.sql on MySQL 8.4 (team3_dw, full load)
+--------------------------------------------------------------------------------
+EXPLAIN ANALYZE, BEFORE: Q1 roll-up on fact_trip
+--------------------------------------------------------------------------------
+-> Group aggregate with rollup: sum((case when (d.year_num = 2025) then f.trip_distance_mi end)), sum((case when (d.year_num = 2025) then f.fare_amount end)), sum((case when (d.year_num = 2025) then f.trip_count end)), sum((case when (d.year_num = 2024) then f.trip_count end))  (cost=563962 rows=275) (actual time=2786..17151 rows=9 loops=1)
+    -> Nested loop inner join  (cost=558346 rows=56159) (actual time=5.76..16584 rows=1.59e+6 loops=1)
+        -> Nested loop inner join  (cost=420757 rows=393113) (actual time=5.62..13116 rows=5.7e+6 loops=1)
+            -> Sort: quarter_num, month_num  (cost=78.3 rows=732) (actual time=0.804..1.1 rows=732 loops=1)
+                -> Table scan on d  (cost=78.3 rows=732) (actual time=0.248..0.731 rows=732 loops=1)
+            -> Index lookup on f using ix_fact_trip_date_pu (pickup_date_key=d.date_key)  (cost=521 rows=537) (actual time=2.62..17.7 rows=7789 loops=732)
+        -> Filter: (dz.in_crz = true)  (cost=0.25 rows=0.143) (actual time=534e-6..548e-6 rows=0.278 loops=5.7e+6)
+            -> Single-row index lookup on dz using PRIMARY (zone_key=f.do_zone_key)  (cost=0.25 rows=1) (actual time=440e-6..456e-6 rows=1 loops=5.7e+6)
+--------------------------------------------------------------------------------
+EXPLAIN ANALYZE, AFTER: Q1 roll-up on agg_trip_daily
+--------------------------------------------------------------------------------
+-> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=74.7..74.7 rows=9 loops=1)
+    -> Temporary table  (cost=0..0 rows=0) (actual time=74.7..74.7 rows=9 loops=1)
+        -> Group aggregate with rollup: sum(tmp_field), sum(tmp_field), sum(tmp_field), sum(tmp_field)  (actual time=67.7..74.6 rows=9 loops=1)
+            -> Sort: quarter_num, month_num  (actual time=66.4..67.6 rows=42025 loops=1)
+                -> Stream results  (cost=44915 rows=34547) (actual time=0.38..61 rows=42025 loops=1)
+                    -> Nested loop inner join  (cost=44915 rows=34547) (actual time=0.377..52.5 rows=42025 loops=1)
+                        -> Nested loop inner join  (cost=12096 rows=34547) (actual time=0.138..38.4 rows=42025 loops=1)
+                            -> Covering index lookup on dz using ix_dim_zone_in_crz (in_crz=true)  (cost=4.82 rows=38) (actual time=0.00563..0.03 rows=38 loops=1)
+                            -> Index lookup on a using ix_agg_do_zone (do_zone_key=dz.zone_key)  (cost=230 rows=909) (actual time=0.09..0.977 rows=1106 loops=38)
+                        -> Single-row index lookup on d using PRIMARY (date_key=a.pickup_date_key)  (cost=0.85 rows=1) (actual time=238e-6..253e-6 rows=1 loops=42025)
+--------------------------------------------------------------------------------
++-----------------------+----------+----------+----------+---------+
+| version               | run1_sec | run2_sec | run3_sec | avg_sec |
++-----------------------+----------+----------+----------+---------+
+| BEFORE: fact_trip     |    14.99 |    15.62 |    15.56 |   15.39 |
+| AFTER: agg_trip_daily |     0.05 |     0.05 |     0.05 |    0.05 |
++-----------------------+----------+----------+----------+---------+

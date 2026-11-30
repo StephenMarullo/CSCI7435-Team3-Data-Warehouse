@@ -31,7 +31,7 @@ GROUP BY d.year_num, d.quarter_label, d.month_label WITH ROLLUP;
 --   Pre- and post-toll shares of trips into the CRZ are shown side by side.
 -- Q2a  starting level: service category
 WITH crz AS (
-    SELECT s.service_category, s.service_type, s.provider_name, d.toll_period
+    SELECT s.service_category, s.service_type, s.provider_name, d.toll_phase
     FROM fact_trip   AS f
     JOIN dim_date    AS d  ON d.date_key = f.pickup_date_key
     JOIN dim_zone    AS dz ON dz.zone_key = f.do_zone_key
@@ -39,19 +39,19 @@ WITH crz AS (
     WHERE dz.in_crz = TRUE
 )
 SELECT service_category,
-       SUM(toll_period = 'Pre-toll')  * 50                                       AS est_trips_pre,
-       SUM(toll_period = 'Post-toll') * 50                                       AS est_trips_post,
-       ROUND(100 * SUM(toll_period = 'Pre-toll')
-             / SUM(SUM(toll_period = 'Pre-toll'))  OVER (), 2)                   AS pct_share_pre,
-       ROUND(100 * SUM(toll_period = 'Post-toll')
-             / SUM(SUM(toll_period = 'Post-toll')) OVER (), 2)                   AS pct_share_post
+       SUM(toll_phase = 'Pre-toll')  * 50                                       AS est_trips_pre,
+       SUM(toll_phase = 'Post-toll') * 50                                       AS est_trips_post,
+       ROUND(100 * SUM(toll_phase = 'Pre-toll')
+             / SUM(SUM(toll_phase = 'Pre-toll'))  OVER (), 2)                   AS pct_share_pre,
+       ROUND(100 * SUM(toll_phase = 'Post-toll')
+             / SUM(SUM(toll_phase = 'Post-toll')) OVER (), 2)                   AS pct_share_post
 FROM crz
 GROUP BY service_category
 ORDER BY service_category;
 
 -- Q2b  drilled down: service category -> service type -> provider
 WITH crz AS (
-    SELECT s.service_category, s.service_type, s.provider_name, d.toll_period
+    SELECT s.service_category, s.service_type, s.provider_name, d.toll_phase
     FROM fact_trip   AS f
     JOIN dim_date    AS d  ON d.date_key = f.pickup_date_key
     JOIN dim_zone    AS dz ON dz.zone_key = f.do_zone_key
@@ -61,20 +61,20 @@ WITH crz AS (
 SELECT service_category,
        service_type,
        provider_name,
-       SUM(toll_period = 'Pre-toll')  * 50                                       AS est_trips_pre,
-       SUM(toll_period = 'Post-toll') * 50                                       AS est_trips_post,
-       ROUND(100 * SUM(toll_period = 'Pre-toll')
-             / SUM(SUM(toll_period = 'Pre-toll'))  OVER (), 2)                   AS pct_share_pre,
-       ROUND(100 * SUM(toll_period = 'Post-toll')
-             / SUM(SUM(toll_period = 'Post-toll')) OVER (), 2)                   AS pct_share_post
+       SUM(toll_phase = 'Pre-toll')  * 50                                       AS est_trips_pre,
+       SUM(toll_phase = 'Post-toll') * 50                                       AS est_trips_post,
+       ROUND(100 * SUM(toll_phase = 'Pre-toll')
+             / SUM(SUM(toll_phase = 'Pre-toll'))  OVER (), 2)                   AS pct_share_pre,
+       ROUND(100 * SUM(toll_phase = 'Post-toll')
+             / SUM(SUM(toll_phase = 'Post-toll')) OVER (), 2)                   AS pct_share_post
 FROM crz
 GROUP BY service_category, service_type, provider_name
 ORDER BY service_category, service_type, provider_name;
 
--- Q3  SLICE  (fix one value of one dimension: dim_date.toll_period = 'Post-toll')
+-- Q3  SLICE  (fix one value of one dimension: dim_date.toll_phase = 'Post-toll')
 -- Business question 2: After the toll, what share of trip revenue is the
 --   new congestion fee, by borough of origin?
--- OLAP operation: slice the cube on toll_period = 'Post-toll', then view
+-- OLAP operation: slice the cube on toll_phase = 'Post-toll', then view
 --   the remaining sub-cube by pickup borough.
 -- This is the query shown in the recorded demo in the presentation.
 SELECT pz.borough                                            AS pickup_borough,
@@ -85,7 +85,7 @@ SELECT pz.borough                                            AS pickup_borough,
 FROM fact_trip AS f
 JOIN dim_date  AS d  ON d.date_key = f.pickup_date_key
 JOIN dim_zone  AS pz ON pz.zone_key = f.pu_zone_key
-WHERE d.toll_period = 'Post-toll'
+WHERE d.toll_phase = 'Post-toll'
 GROUP BY pz.borough
 ORDER BY cbd_fee_pct_of_revenue DESC;
 
@@ -125,7 +125,7 @@ WITH tlc AS (
     JOIN dim_date  AS d  ON d.date_key = f.pickup_date_key
     JOIN dim_zone  AS dz ON dz.zone_key = f.do_zone_key
     JOIN dim_zone  AS pz ON pz.zone_key = f.pu_zone_key
-    WHERE dz.in_crz = TRUE AND pz.in_crz = FALSE AND d.toll_period = 'Post-toll'
+    WHERE dz.in_crz = TRUE AND pz.in_crz = FALSE AND d.toll_phase = 'Post-toll'
     GROUP BY d.month_label
 ),
 mta AS (

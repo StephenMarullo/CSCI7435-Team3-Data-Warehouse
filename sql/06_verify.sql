@@ -98,7 +98,7 @@ SELECT 'fact_crz_entry.vehicle_class_key' AS fk, COUNT(*) AS orphan_rows
 FROM fact_crz_entry AS f LEFT JOIN dim_vehicle_class AS d ON f.vehicle_class_key = d.vehicle_class_key
 WHERE d.vehicle_class_key IS NULL;
 
--- 5. Data-quality rule counts (slide 10)
+-- 5. Data-quality rule counts (data quality slide)
 SELECT rule_order, issue_category, rule_code, action_taken, rows_affected, rule_text
 FROM team3_stg.etl_dq_log
 ORDER BY rule_order;

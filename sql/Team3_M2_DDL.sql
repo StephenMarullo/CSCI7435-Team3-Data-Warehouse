@@ -1,7 +1,9 @@
--- Team 3, CSCI 7435 Milestone 2: warehouse schema for MySQL 8
+-- Team 3, CSCI 7435: warehouse schema for MySQL 8 (Milestone 2 design, revised for the Final Project)
 -- For-Hire Vehicle Demand and Congestion Pricing
 -- Constellation schema: fact_trip and fact_crz_entry share dim_date and dim_time.
--- Key -1 is the Unknown row in every dimension, so fact foreign keys are never NULL.
+-- Every dimension has an Unknown row, so fact foreign keys are never NULL. Its key keeps the
+-- format of each key: -1 for the integer surrogate keys, 19000101 for date_key (yyyymmdd)
+-- and 0 for time_key (buckets 1..144).
 -- The script drops and recreates team3_dw, so it can be rerun.
 
 
@@ -10,10 +12,11 @@ CREATE DATABASE team3_dw CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 USE team3_dw;
 
 -- dim_date  (conformed)  Hierarchy: day -> month -> quarter -> year
+-- week_of_year is an alternate grouping (weeks do not roll up into months); it is not a hierarchy level.
 -- Built from a calendar range, not from fact dates (see sql/04_load_dimensions.sql).
 -- date_key is a yyyymmdd integer generated in the warehouse.
 CREATE TABLE dim_date (
-    date_key        INT          NOT NULL,              -- surrogate (yyyymmdd); -1 = Unknown
+    date_key        INT          NOT NULL,              -- surrogate (yyyymmdd); 19000101 = Unknown
     full_date       DATE         NULL,                  -- natural key (NULL only for Unknown)
     day_of_month    TINYINT      NOT NULL,
     day_of_week     TINYINT      NOT NULL,              -- 1 = Monday ... 7 = Sunday; 0 = Unknown
@@ -28,18 +31,20 @@ CREATE TABLE dim_date (
     quarter_num     TINYINT      NOT NULL,
     quarter_label   CHAR(7)      NOT NULL,              -- '2025-Q1'  (quarter level, unique across years)
     year_num        SMALLINT     NOT NULL,
-    toll_period     VARCHAR(10)  NOT NULL,              -- 'Pre-toll' / 'Post-toll' / 'Unknown'
+    toll_phase      VARCHAR(10)  NOT NULL,              -- fee schedule in force: 'Pre-toll' before 2025-01-05,
+                                                        -- 'Post-toll' from then on; 'Unknown'. Not CRZ peak/off-peak,
+                                                        -- which needs date and time together.
     PRIMARY KEY (date_key),
     UNIQUE KEY uq_dim_date_full_date (full_date),
     KEY ix_dim_date_month (month_label),                 -- roll-up / drill-down along the hierarchy
     KEY ix_dim_date_quarter (quarter_label),
-    KEY ix_dim_date_toll_period (toll_period)           -- slice on pre/post toll
+    KEY ix_dim_date_toll_phase (toll_phase)             -- slice on pre/post toll phase
 ) ENGINE=InnoDB;
 
 -- dim_time  (conformed)  Hierarchy: 10-minute bucket -> hour -> day part
 -- 144 buckets per day; matches the MTA 10-minute block grain.
 CREATE TABLE dim_time (
-    time_key        SMALLINT     NOT NULL,              -- surrogate 1..144; -1 = Unknown
+    time_key        SMALLINT     NOT NULL,              -- surrogate 1..144; 0 = Unknown
     bucket_start    TIME         NULL,                  -- natural key, e.g. 08:10:00
     bucket_label    CHAR(5)      NOT NULL,              -- '08:10'
     hour_of_day     TINYINT      NOT NULL,              -- 0..23 (99 = Unknown)
@@ -51,7 +56,8 @@ CREATE TABLE dim_time (
 ) ENGINE=InnoDB;
 
 -- dim_zone  (role-played as pickup zone and dropoff zone)
--- Hierarchy: zone -> borough.  in_crz comes from the MTA CBD taxi-zone crosswalk
+-- Hierarchy: zone -> borough.  service_zone is an alternate grouping, not a hierarchy level.
+-- in_crz comes from the MTA CBD taxi-zone crosswalk
 -- and is the bridge between TLC geography and the MTA Congestion Relief Zone.
 -- SCD: Type 1 (label corrections overwrite).
 CREATE TABLE dim_zone (
@@ -68,13 +74,15 @@ CREATE TABLE dim_zone (
     KEY ix_dim_zone_in_crz (in_crz)                     -- filter trips into the CRZ
 ) ENGINE=InnoDB;
 
--- dim_service  Hierarchy: provider -> service type -> service category
+-- dim_service  Hierarchy: service_code -> service_type -> service_category
+-- provider_name is a descriptive attribute, not a level: a provider can run more than one
+-- service, so it would not roll up to a single parent.
 -- SCD Type 2 on cbd_fee_rate (per-trip congestion fee schedule).
 -- Natural key + effective_date identifies a version.
 CREATE TABLE dim_service (
     service_key      INT          NOT NULL AUTO_INCREMENT,
     service_code     VARCHAR(10)  NOT NULL,             -- natural key: YELLOW, GREEN, HV0003, HV0005; 'UNKNOWN'
-    provider_name    VARCHAR(30)  NOT NULL,             -- Yellow Taxi / Green Taxi / Uber / Lyft   (Type 1)
+    provider_name    VARCHAR(30)  NOT NULL,             -- attribute: Yellow Taxi / Green Taxi / Uber / Lyft (Type 1)
     service_type     VARCHAR(20)  NOT NULL,             -- Yellow Taxi / Green Taxi / High-Volume FHV (Type 1)
     service_category VARCHAR(20)  NOT NULL,             -- Taxi / For-Hire Vehicle
     cbd_fee_rate     DECIMAL(5,2) NOT NULL,             -- Type 2 tracked attribute
@@ -127,6 +135,7 @@ CREATE TABLE dim_vehicle_class (
 -- FACT TABLES
 
 -- fact_trip  Grain: one row per completed TLC trip, captured at pickup.
+-- Dropoff has no separate key: trip_duration_sec keeps the duration, so dropoff time = pickup + duration.
 -- Degenerate dimension (source_file, source_row_num) identifies the trip,
 -- because TLC publishes no trip ID; its UNIQUE key enforces the grain.
 -- Only additive base measures are stored; fare per mile etc. are computed

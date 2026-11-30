@@ -1,11 +1,11 @@
 -- Step 5: load dimensions before facts.
--- The Unknown row (key -1) goes in first, then members in natural-key order so keys match on every rerun.
+-- The Unknown row goes in first (key -1; 19000101 in dim_date and 0 in dim_time, to keep their key formats), then members in natural-key order so keys match on every rerun.
 USE team3_dw;
 SET SESSION cte_max_recursion_depth = 10000;
 
 -- dim_date: built from the calendar range CAL_START..CAL_END
 INSERT INTO dim_date VALUES
-    (-1, NULL, 0, 0, 'Unknown', FALSE, FALSE, NULL, 0, 0, 'Unknown', 'Unknown', 0, 'Unknown', 0, 'Unknown');
+    (19000101, NULL, 0, 0, 'Unknown', FALSE, FALSE, NULL, 0, 0, 'Unknown', 'Unknown', 0, 'Unknown', 0, 'Unknown');
 
 INSERT INTO dim_date
 WITH RECURSIVE cal (d) AS (
@@ -28,7 +28,7 @@ SELECT CAST(DATE_FORMAT(cal.d, '%Y%m%d') AS UNSIGNED),
        QUARTER(cal.d),
        CONCAT(YEAR(cal.d), '-Q', QUARTER(cal.d)),
        YEAR(cal.d),
-       IF(cal.d >= DATE('2025-01-05'), 'Post-toll', 'Pre-toll')
+       IF(cal.d >= DATE('2025-01-05'), 'Post-toll', 'Pre-toll')     -- toll_phase
 FROM cal
 LEFT JOIN team3_stg.stg_holiday AS h ON h.holiday_date = cal.d
 ORDER BY cal.d;
@@ -36,7 +36,7 @@ ORDER BY cal.d;
 -- dim_time: 144 ten-minute buckets
 -- Day parts follow common NYC traffic periods:
 --   Overnight 00-04, AM Peak 05-09, Midday 10-15, PM Peak 16-19, Evening 20-23
-INSERT INTO dim_time VALUES (-1, NULL, 'UNK', 99, 'Unknown', 'Unknown');
+INSERT INTO dim_time VALUES (0, NULL, 'UNK', 99, 'Unknown', 'Unknown');
 
 INSERT INTO dim_time
 WITH RECURSIVE b (i) AS (
